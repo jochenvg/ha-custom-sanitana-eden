@@ -107,6 +107,20 @@ changed. The integration retries every 30 seconds. If the address changed, open
 **Settings → Devices & services → Sanitana Eden → ⋮ → Reconfigure** and enter
 the new one.
 
+**The shower lost power and stays unavailable.** After a power loss the
+shower's WiFi module can fall back to running only its own WiFi network, so
+Home Assistant can't reach it. Join a laptop to the shower's network and run
+the library's rejoin tool (see
+[Rejoining the home WiFi](https://github.com/jochenvg/aio_sanitana_eden#rejoining-the-home-wifi)):
+
+```
+python examples/configure_wifi.py status
+python examples/configure_wifi.py join --credentials wifi.txt
+```
+
+Run `status` first and keep its output: it shows whether the module kept its
+settings or was reset, which tells us how to stop this from happening.
+
 **"Failed to connect" during setup or reconfigure.** The UDP port 48899 query
 got no complete answer. Check the IP address, and that no firewall or VLAN rule
 blocks UDP between Home Assistant and the shower.
