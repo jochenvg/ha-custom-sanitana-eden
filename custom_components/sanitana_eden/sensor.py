@@ -1,4 +1,5 @@
 """Sensor platform for sanitana_eden."""
+
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -6,70 +7,74 @@ from dataclasses import dataclass
 
 from aio_sanitana_eden import SanitanaEden
 from homeassistant.components.sensor import (
+    SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
-    SensorDeviceClass,
+    SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
-from .coordinator import SanitanaEdenDataUpdateCoordinator
+from .coordinator import SanitanaEdenConfigEntry, SanitanaEdenCoordinator
 from .entity import SanitanaEdenEntity
+
+PARALLEL_UPDATES = 0
 
 
 @dataclass(kw_only=True, frozen=True)
 class SanitanaEdenSensorEntityDescription(SensorEntityDescription):
-    """Describes Sanitana Eden sensor entity."""
+    """Describes a Sanitana Eden sensor."""
 
-    has_entity_name: bool = True
     value_fn: Callable[[SanitanaEden], float]
 
 
 ENTITY_DESCRIPTIONS = (
     SanitanaEdenSensorEntityDescription(
         key="steam_remaining",
-        name="Steam Remaining",
         translation_key="steam_remaining",
         value_fn=lambda device: device.steam.remaining * 100.0,
-        icon="mdi:timer-sand",
-        native_unit_of_measurement="%",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    SanitanaEdenSensorEntityDescription(
+        key="steam_temperature",
+        translation_key="steam_temperature",
+        value_fn=lambda device: device.steam.current_temperature,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
     ),
 )
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: SanitanaEdenConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up sensor platform."""
-
-    coordinator: SanitanaEdenDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        SanitanaEdenSensorEntity(coordinator, entity_description)
-        for entity_description in ENTITY_DESCRIPTIONS
+        SanitanaEdenSensorEntity(entry.runtime_data, description)
+        for description in ENTITY_DESCRIPTIONS
     )
 
 
 class SanitanaEdenSensorEntity(SanitanaEdenEntity, SensorEntity):
-    """SwitchEntity for the Sanitana Eden."""
+    """Sensor for a Sanitana Eden measurement."""
 
-    coordinator: SanitanaEdenDataUpdateCoordinator
     entity_description: SanitanaEdenSensorEntityDescription
 
     def __init__(
         self,
-        coordinator: SanitanaEdenDataUpdateCoordinator,
+        coordinator: SanitanaEdenCoordinator,
         entity_description: SanitanaEdenSensorEntityDescription,
     ) -> None:
-        """Initialize the sensor class."""
-        super().__init__(coordinator)
-        self.entity_description = entity_description
-        self._attr_unique_id: str | None = coordinator.config_entry.unique_id
-        if entity_description.name is not None and self._attr_unique_id is not None:
-            self._attr_unique_id += "_" + entity_description.key
+        """Initialize the sensor."""
+        super().__init__(coordinator, entity_description)
 
     @property
-    def native_value(self) -> float | None:
-        """Return the value reported by the sensor."""
+    def native_value(self) -> float:
+        """Return the measured value."""
         return self.entity_description.value_fn(self.coordinator.device)

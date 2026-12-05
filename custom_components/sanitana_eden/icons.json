@@ -1,0 +1,16 @@
+{
+  "entity": {
+    "number": {
+      "radio_frequency": { "default": "mdi:radio-fm" },
+      "radio_volume": { "default": "mdi:knob" },
+      "steam_duration": { "default": "mdi:timer" }
+    },
+    "sensor": {
+      "steam_remaining": { "default": "mdi:timer-sand" }
+    },
+    "switch": {
+      "radio": { "default": "mdi:radio" },
+      "bluetooth": { "default": "mdi:bluetooth" }
+    }
+  }
+}
