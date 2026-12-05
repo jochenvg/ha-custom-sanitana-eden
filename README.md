@@ -1,56 +1,63 @@
 # Sanitana Eden
 
 [![GitHub Release][releases-shield]][releases]
-[![GitHub Activity][commits-shield]][commits]
 [![License][license-shield]](LICENSE)
+[![HACS][hacs-shield]][hacs]
 
-![Project Maintenance][maintenance-shield]
-[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
+Home Assistant integration for the **Sanitana Eden** steam shower. It talks to the
+shower's Wi-Fi module locally (no cloud) and receives state changes as they happen
+(`local_push`).
 
-[![Discord][discord-shield]][discord]
-[![Community Forum][forum-shield]][forum]
+## Entities
 
-_Integration to integrate with [sanitana_eden][sanitana_eden]._
+| Platform | Entity | Description |
+| -- | -- | -- |
+| `climate` | Steam generator | Start/stop the steam program and set the target temperature (35-50 °C). Shows the current steam temperature. |
+| `light` | Shower light | RGB light with brightness. |
+| `switch` | Radio, Bluetooth | Turn the built-in radio and Bluetooth audio on and off. |
+| `number` | Radio frequency, Radio volume, Steam duration | Radio tuning (87.5-108 MHz), volume (0-63) and the duration (10-30 min) of the next steam program. |
+| `sensor` | Steam remaining, Steam temperature | Progress of the running steam program and the current steam temperature. |
 
-**This integration will set up the following platforms.**
-
-Platform | Description
--- | --
-`binary_sensor` | Show something `True` or `False`.
-`sensor` | Show info from blueprint API.
-`switch` | Switch something `True` or `False`.
+The steam target temperature and duration are used when the steam program is
+started; changing them while steam is running does not alter the running program.
 
 ## Installation
 
-1. Using the tool of choice open the directory (folder) for your HA configuration (where you find `configuration.yaml`).
-1. If you do not have a `custom_components` directory (folder) there, you need to create it.
-1. In the `custom_components` directory (folder) create a new folder called `sanitana_eden`.
-1. Download _all_ the files from the `custom_components/sanitana_eden/` directory (folder) in this repository.
-1. Place the files you downloaded in the new directory (folder) you created.
-1. Restart Home Assistant
-1. In the HA UI go to "Configuration" -> "Integrations" click "+" and search for "Sanitana Eden"
+### HACS (recommended)
 
-## Configuration is done in the UI
+1. In HACS, open the menu, choose **Custom repositories**, add
+   `https://github.com/jochenvg/ha-custom-sanitana-eden` as type **Integration**.
+2. Install **Sanitana Eden** and restart Home Assistant.
 
-<!---->
+### Manual
 
-## Contributions are welcome!
+Copy `custom_components/sanitana_eden` into your Home Assistant `custom_components`
+folder and restart.
 
-If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)
+## Setup
 
-***
+**Settings → Devices & services → Add integration → Sanitana Eden**, then enter a
+name and the IP address or hostname of the shower. Give the shower a fixed IP
+address or DHCP reservation; if it ever changes, use **Reconfigure** on the
+integration entry (or re-add it, which updates the existing entry).
 
-[sanitana_eden]: https://github.com/jochenvg/ha-custom-sanitana-eden
-[buymecoffee]: https://www.buymeacoffee.com/jochenvg
-[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg?style=for-the-badge
-[commits-shield]: https://img.shields.io/github/commit-activity/y/jochenvg/ha-custom-sanitana-eden.svg?style=for-the-badge
-[commits]: https://github.com/jochenvg/ha-custom-sanitana-eden/commits/main
-[discord]: https://discord.gg/Qa5fW2R
-[discord-shield]: https://img.shields.io/discord/330944238910963714.svg?style=for-the-badge
-[exampleimg]: example.png
-[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg?style=for-the-badge
-[forum]: https://community.home-assistant.io/
-[license-shield]: https://img.shields.io/github/license/jochenvg/ha-custom-sanitana-eden.svg?style=for-the-badge
-[maintenance-shield]: https://img.shields.io/badge/maintainer-Jochen%20Van%20Guyse%20%40jochenvg-blue.svg?style=for-the-badge
+Diagnostics can be downloaded from the device page; the host and MAC addresses are redacted.
+
+## Development
+
+```bash
+scripts/setup   # install requirements (Python 3.14)
+scripts/lint
+scripts/test
+scripts/develop # run a Home Assistant instance with this integration
+```
+
+The device protocol is implemented in the separate
+[`aio_sanitana_eden`](https://github.com/jochenvg/aio_sanitana_eden) library.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 [releases-shield]: https://img.shields.io/github/release/jochenvg/ha-custom-sanitana-eden.svg?style=for-the-badge
 [releases]: https://github.com/jochenvg/ha-custom-sanitana-eden/releases
+[license-shield]: https://img.shields.io/github/license/jochenvg/ha-custom-sanitana-eden.svg?style=for-the-badge
+[hacs-shield]: https://img.shields.io/badge/HACS-Custom-orange.svg?style=for-the-badge
+[hacs]: https://hacs.xyz

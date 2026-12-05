@@ -12,8 +12,14 @@
           "host": "The hostname or IP address of the Sanitana Eden device to connect to."
         }
       },
-      "confirm": {
-        "description": "[%key:common::config_flow::description::confirm_setup%]"
+      "reconfigure": {
+        "description": "Change how Home Assistant connects to your Sanitana Eden.",
+        "data": {
+          "host": "[%key:common::config_flow::data::host%]"
+        },
+        "data_description": {
+          "host": "The new hostname or IP address of the Sanitana Eden device."
+        }
       }
     },
     "error": {
@@ -22,34 +28,28 @@
     },
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
-      "single_instance_allowed": "[%key:common::config_flow::abort::single_instance_allowed%]",
-      "no_devices_found": "[%key:common::config_flow::abort::no_devices_found%]"
+      "reconfigure_successful": "[%key:common::config_flow::abort::reconfigure_successful%]",
+      "wrong_device": "The device at this address is a different Sanitana Eden than the one configured."
     }
   },
   "entity": {
-    "sensor": {
-      "steam_temperature": {
-        "name": "Steam Temperature"
-      },
-      "steam_remaining": {
-        "name": "Steam Remaining"
-      }
-    },
     "number": {
-      "radio_frequency": {
-        "name": "Radio Frequency"
-      },
-      "radio_volume": {
-        "name": "Radio Volume"
-      }
+      "radio_frequency": { "name": "Radio frequency" },
+      "radio_volume": { "name": "Radio volume" },
+      "steam_duration": { "name": "Steam duration" }
+    },
+    "sensor": {
+      "steam_remaining": { "name": "Steam remaining" },
+      "steam_temperature": { "name": "Steam temperature" }
     },
     "switch": {
-      "radio": {
-        "name": "Radio"
-      },
-      "bluetooth": {
-        "name": "Bluetooth"
-      }
+      "radio": { "name": "Radio" },
+      "bluetooth": { "name": "Bluetooth" }
+    }
+  },
+  "exceptions": {
+    "cannot_send": {
+      "message": "Could not send the command to the Sanitana Eden; it is not connected."
     }
   }
 }

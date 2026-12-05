@@ -1,8 +1,7 @@
 {
-    "name": "Sanitana Eden",
-    "filename": "sanitana_eden.zip",
-    "hide_default_branch": true,
-    "homeassistant": "2023.8.0",
-    "render_readme": true,
-    "zip_release": true
+  "name": "Sanitana Eden",
+  "homeassistant": "2026.10.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "sanitana_eden.zip"
 }
