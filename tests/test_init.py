@@ -121,7 +121,8 @@ async def test_commands(hass, config_entry, device) -> None:
         {ATTR_ENTITY_ID: "climate.shower", "temperature": 45},
         blocking=True,
     )
-    assert hass.states.get("climate.shower").attributes["temperature"] == 45
+    # The attribute name differs between HA versions; check the device instead.
+    assert dev.steam.temperature == 45
     await hass.services.async_call(
         "climate",
         "set_hvac_mode",
