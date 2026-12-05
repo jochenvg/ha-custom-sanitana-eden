@@ -20,6 +20,11 @@ from .entity import SanitanaEdenEntity
 
 PARALLEL_UPDATES = 1
 
+# HA 2026.12 deprecated `temperature_unit`, `current_temperature` and
+# `target_temperature` in favour of `native_*`. Support both until the minimum
+# supported HA version is 2026.12 (then delete the aliases below).
+_HAS_NATIVE = hasattr(ClimateEntity, "_attr_native_temperature_unit")
+
 DESCRIPTION = ClimateEntityDescription(key="sanitana_eden", name=None)
 
 
@@ -36,7 +41,10 @@ class SanitanaEdenClimateEntity(SanitanaEdenEntity, ClimateEntity):
     """The steam generator, modelled as a heater."""
 
     _bare_unique_id = True
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    if _HAS_NATIVE:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = 35.0
     _attr_max_temp = 50.0
     _attr_target_temperature_step = 1.0
@@ -57,14 +65,18 @@ class SanitanaEdenClimateEntity(SanitanaEdenEntity, ClimateEntity):
         self._steam = coordinator.device.steam
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current steam temperature."""
         return self._steam.current_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature of the next steam program."""
         return self._steam.temperature
+
+    if not _HAS_NATIVE:
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def hvac_mode(self) -> HVACMode:
